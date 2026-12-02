@@ -410,6 +410,8 @@
   .hero2 .sub2{font-size:16px;line-height:1.6;color:#4a4238;margin:4px 0 8px}
   .hero2 .sub2 b{color:var(--ink)}
   @media (min-width:900px){ .hero2 h1.bigt{font-size:60px} .hero2 .sub2{font-size:20px} }
+  .credit{font-size:12px;color:var(--sub);line-height:1.7;text-align:center;margin:14px auto 0;padding-top:12px;border-top:1.5px dashed var(--line);max-width:620px}
+  .credit b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -519,7 +521,8 @@ function renderHome(){
       <div class="box" onclick="go('tools')"><span>🧰</span><b>도구함</b><small>적금·리볼빙·전세가율 계산기, 가계부</small></div>
     </div>
 
-    <p class="foot">게임 속 금액과 상황은 학습용 예시예요. 실제 금리·조건은 금융회사마다 달라요. 공부 내용은 2026년 11월 기준이에요.<br>금융 상담이 필요하면 금융감독원 ☎1332, 서민금융 ☎1397</p>`;
+    <p class="foot">게임 속 금액과 상황은 학습용 예시예요. 실제 금리·조건은 금융회사마다 달라요. 공부 내용은 2026년 11월 기준이에요.<br>금융 상담이 필요하면 금융감독원 ☎1332, 서민금융 ☎1397</p>
+    <div class="credit"><b>💸 털리지 마</b> · 만든 사람 배진섭 (인하대학교 기계공학과)<br>만든 목적: 돈 관리 초보자가 금융 사기와 실수를 가짜 돈으로 먼저 겪어 보고 배우도록<br>참고 자료: 금융감독원, 국토교통부(실거래가·전세사기 예방), 주택도시보증공사(HUG), 한국거래소, 국세청 공식 자료 (2026년 11월 기준)</div>`;
 }
 
 /* ============ 게임: 첫 월급 한 달 버티기 ============ */
@@ -1846,7 +1849,7 @@ function renderLedger(){
       <h3>📋 내역 ${list.length?`<small style="font-weight:400;color:var(--sub);font-size:13px">${list.length}건</small>`:''}</h3>
       ${list.length?list.map(e=>`<div class="lent"><span class="ld">${+e.d.slice(8)}일</span><div><b>${e.cat}</b>${e.memo?`<small>${esc(e.memo)}</small>`:''}</div><em style="color:${e.type==='in'?'var(--green)':'var(--ink)'}">${e.type==='in'?'+':'-'}${e.amt.toLocaleString()}</em><button onclick="lgDel(${e.ts})">✕</button></div>`).join(''):'<p class="s">아직 기록이 없어요.</p>'}
     </div>
-    <p class="foot">기록은 지금 쓰는 이 기기 브라우저에만 저장돼요. 브라우저 기록을 지우면 사라질 수 있어요.</p>`;
+    <p class="foot">로그인하지 않으면 이 기기 브라우저에만 저장돼요. 구글로 로그인하면 다른 기기에서도 이어서 볼 수 있어요.</p>`;
   const la=$('#la'); la.addEventListener('input',()=>{ const v=la.value.replace(/[^0-9]/g,''); la.value=v?(+v).toLocaleString('ko-KR'):''; });
 }
 function lgType(t){ const a=$('#la').value, d=$('#ld').value, m=$('#lm').value; LG.type=t; renderLedger(); $('#la').value=a; $('#ld').value=d; $('#lm').value=m; }
