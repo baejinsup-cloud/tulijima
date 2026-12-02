@@ -412,6 +412,8 @@
   @media (min-width:900px){ .hero2 h1.bigt{font-size:60px} .hero2 .sub2{font-size:20px} }
   .credit{font-size:12px;color:var(--sub);line-height:1.7;text-align:center;margin:14px auto 0;padding-top:12px;border-top:1.5px dashed var(--line);max-width:620px}
   .credit b{color:var(--ink)}
+  .pv p{font-size:13.5px;line-height:1.65;margin:8px 0}
+  .pv ul{margin:4px 0 8px 18px;font-size:13.5px;line-height:1.65}
 </style>
 </head>
 <body>
@@ -522,7 +524,7 @@ function renderHome(){
     </div>
 
     <p class="foot">게임 속 금액과 상황은 학습용 예시예요. 실제 금리·조건은 금융회사마다 달라요. 공부 내용은 2026년 11월 기준이에요.<br>금융 상담이 필요하면 금융감독원 ☎1332, 서민금융 ☎1397</p>
-    <div class="credit"><b>💸 털리지 마</b> · 만든 사람 배진섭 (인하대학교 기계공학과)<br>만든 목적: 돈 관리 초보자가 금융 사기와 실수를 가짜 돈으로 먼저 겪어 보고 배우도록<br>참고 자료: 금융감독원, 국토교통부(실거래가·전세사기 예방), 주택도시보증공사(HUG), 한국거래소, 국세청 공식 자료 (2026년 11월 기준)</div>`;
+    <div class="credit"><b>💸 털리지 마</b> · 만든 사람 배진섭 (인하대학교 기계공학과)<br>만든 목적: 돈 관리 초보자가 금융 사기와 실수를 가짜 돈으로 먼저 겪어 보고 배우도록<br>참고 자료: 금융감독원, 국토교통부(실거래가·전세사기 예방), 주택도시보증공사(HUG), 한국거래소, 국세청 공식 자료 (2026년 11월 기준)<br><button class="toplink" onclick="showPrivacy()">🔒 개인정보 안내</button></div>`;
 }
 
 /* ============ 게임: 첫 월급 한 달 버티기 ============ */
@@ -1849,7 +1851,7 @@ function renderLedger(){
       <h3>📋 내역 ${list.length?`<small style="font-weight:400;color:var(--sub);font-size:13px">${list.length}건</small>`:''}</h3>
       ${list.length?list.map(e=>`<div class="lent"><span class="ld">${+e.d.slice(8)}일</span><div><b>${e.cat}</b>${e.memo?`<small>${esc(e.memo)}</small>`:''}</div><em style="color:${e.type==='in'?'var(--green)':'var(--ink)'}">${e.type==='in'?'+':'-'}${e.amt.toLocaleString()}</em><button onclick="lgDel(${e.ts})">✕</button></div>`).join(''):'<p class="s">아직 기록이 없어요.</p>'}
     </div>
-    <p class="foot">로그인하지 않으면 이 기기 브라우저에만 저장돼요. 구글로 로그인하면 다른 기기에서도 이어서 볼 수 있어요.</p>`;
+    <p class="foot">🔒 로그인하지 않으면 이 기기 브라우저에만 저장돼요. 구글로 로그인하면 내 계정에 저장돼 다른 기기에서도 이어서 볼 수 있어요. 가계부는 본인만 볼 수 있고, 내 정보에서 언제든 지울 수 있어요. <button class="toplink" onclick="showPrivacy()">개인정보 안내</button></p>`;
   const la=$('#la'); la.addEventListener('input',()=>{ const v=la.value.replace(/[^0-9]/g,''); la.value=v?(+v).toLocaleString('ko-KR'):''; });
 }
 function lgType(t){ const a=$('#la').value, d=$('#ld').value, m=$('#lm').value; LG.type=t; renderLedger(); $('#la').value=a; $('#ld').value=d; $('#lm').value=m; }
@@ -2185,6 +2187,7 @@ function login(){
   if(/KAKAOTALK|Instagram|NAVER\(|FBAN|FBAV|Line\//i.test(navigator.userAgent)){
     return showModal('<b>앱 안 브라우저에서는 구글 로그인이 막혀요</b><p>카카오톡·인스타그램 같은 앱 안에서 열면 구글이 로그인을 막아요. 화면의 메뉴(⋮ 또는 공유 버튼)에서 <b>"다른 브라우저로 열기"</b>를 눌러 크롬이나 사파리에서 열어 주세요.</p>');
   }
+  if(!store.get('tj_privacy_ok',false)) return showPrivacy(true);
   const p = new firebase.auth.GoogleAuthProvider();
   Cloud.auth.signInWithPopup(p).catch(e=>{
     if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)) Cloud.auth.signInWithRedirect(p);
@@ -2223,7 +2226,7 @@ function askNickname(cur){
   return new Promise(res=>{
     closeModal();
     const m = document.createElement('div'); m.className='modal'; m.id='modal';
-    m.innerHTML = `<div class="mbox"><b>랭킹에 보일 닉네임</b><p>실명 말고 별명을 써 주세요. (2~10자)</p>
+    m.innerHTML = `<div class="mbox"><b>랭킹에 보일 닉네임</b><p>실명 말고 별명을 써 주세요. (2~10자)<br><small style="color:var(--sub)">🔒 랭킹에는 닉네임·점수·등급만 보여요. 이메일은 공개되지 않아요.</small></p>
       <div class="inp"><input id="nkIn" maxlength="10" value="${esc(cur||'')}" placeholder="예) 통장지킴이"></div>
       <div class="err" id="nkErr" style="color:var(--red);font-size:13px;min-height:18px;margin-top:6px"></div>
       <div class="row2"><button class="btn white" id="nkNo">취소</button><button class="btn" id="nkOk">확인</button></div></div>`;
@@ -2268,7 +2271,8 @@ function renderMe(){
       <p class="note">다른 기기에서도 같은 구글 계정으로 로그인하면 그대로 이어서 쓸 수 있어요.</p>
     </div>
     <button class="btn white" onclick="go('rank')" style="margin-bottom:10px">🏆 전체 랭킹 보기</button>
-    <button class="btn dark" onclick="logout()">로그아웃</button>`;
+    <button class="btn dark" onclick="logout()">로그아웃</button>
+    <button class="toplink" style="display:block;margin:14px auto 0;color:var(--red)" onclick="askDeleteMe()">🗑️ 내 기록 모두 지우기</button>`;
 }
 async function changeNick(){
   const n = await askNickname((Cloud.profile&&Cloud.profile.name)||''); if(!n) return;
@@ -3021,6 +3025,42 @@ function howModal(g, auto){
 }
 function closeHow(){ const m=$('#howm'); if(m) m.remove(); HOW_OPEN=false; document.body.style.overflow=''; }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && HOW_OPEN) closeHow(); });
+
+/* ============ 개인정보 안내 · 내 기록 지우기 ============ */
+function showPrivacy(forLogin){
+  showModal(`<b>🔒 개인정보 안내</b>
+  <div class="pv">
+    <p><b>로그인 없이 쓰면</b> 게임 기록·가계부·공부 진도가 지금 쓰는 기기 브라우저에만 저장되고, 서버로 아무것도 보내지 않아요.</p>
+    <p><b>구글로 로그인하면</b> 아래만 저장해요.</p>
+    <ul><li>구글 계정 고유번호와 이메일: 내 기록을 찾는 데만 써요. 다른 사람에게 보이지 않아요.</li>
+    <li>닉네임·게임 점수·등급: 랭킹에 공개돼요.</li>
+    <li>가계부·공부 진도·최고 기록: 다른 기기에서 이어 쓰려고 저장해요. 본인만 읽을 수 있어요.</li></ul>
+    <p><b>왜 받나요?</b> 기기를 바꿔도 이어서 쓰고, 랭킹에 참여하려고요. 광고나 다른 곳에 쓰지 않아요.</p>
+    <p><b>지우고 싶으면</b> 내 정보 → "내 기록 모두 지우기"를 누르면 계정에 저장된 기록과 랭킹 기록이 바로 지워져요.</p>
+    <p style="color:var(--sub);font-size:12.5px">저장 위치: Google Firebase · 만든 사람: 배진섭 (인하대학교 기계공학과)</p>
+  </div>
+  ${forLogin?'<button class="btn" style="margin-top:10px" onclick="store.set(\'tj_privacy_ok\',true);closeModal();login()">동의하고 구글로 로그인</button>':''}`);
+}
+function askDeleteMe(){
+  showModal(`<b>🗑️ 내 기록을 모두 지울까요?</b><p>계정에 저장된 가계부·공부 진도·최고 기록과 랭킹 기록이 지워지고 로그아웃돼요. 되돌릴 수 없어요.</p>
+  <button class="btn" style="margin-top:8px;background:var(--red);color:#fff" onclick="deleteMe()">네, 모두 지울게요</button>`);
+}
+async function deleteMe(){
+  if(!Cloud.on || !Cloud.user) return;
+  closeModal(); toast('지우는 중…');
+  const uid = Cloud.user.uid;
+  try{
+    for(const col of ['rank_salary','rank_jeonse','rank_stock']){
+      const ss = await Cloud.db.collection(col).where('uid','==',uid).get();
+      for(const d of ss.docs) await d.ref.delete();
+    }
+    await Cloud.db.collection('users').doc(uid).delete();
+    SYNC_KEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+    try{ store.set('tj_privacy_ok', false); }catch(e){}
+    try{ await Cloud.user.delete(); }catch(e){ await Cloud.auth.signOut(); }
+    toast('내 기록을 모두 지웠어요'); go('home');
+  }catch(e){ toast('지우지 못했어요: '+(e.code||e.message)); }
+}
 
 /* ============ 시작 ============ */
 const h = (location.hash||'').slice(1);
